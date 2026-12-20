@@ -6,6 +6,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-android:
     name: Build Android (APK)
@@ -83,3 +86,44 @@ jobs:
         with:
           name: CafeFinder-iOS-unsigned-ipa
           path: build/ios/ipa/CafeFinder-iOS-unsigned.ipa
+
+  publish-release:
+    name: Publish Downloadable APK & iOS IPA
+    needs: [build-android, build-ios]
+    if: ${{ !cancelled() && (needs.build-android.result == 'success' || needs.build-ios.result == 'success') }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Android APK artifact
+        if: ${{ needs.build-android.result == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: CafeFinder-Android-release-apk
+          path: dist
+
+      - name: Download iPhone IPA artifact
+        if: ${{ needs.build-ios.result == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: CafeFinder-iOS-unsigned-ipa
+          path: dist
+
+      - name: Prepare release files
+        run: |
+          if [ -f dist/app-release.apk ]; then
+            mv dist/app-release.apk dist/CafeFinder-Android.apk
+          fi
+          ls -lh dist/
+
+      - name: Create or update GitHub Release (latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest dist/* --clobber
+          else
+            gh release create latest dist/* \
+              --title "Cafe Finder (Latest Build)" \
+              --notes "Downloadable Android APK and iPhone iOS IPA builds." \
+              --target "${{ github.sha }}"
+          fi

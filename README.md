@@ -2,6 +2,15 @@
 
 A Material 3 Flutter app for discovering nearby cafés with real-time GPS, Google Maps, Places API (New), Routes API v2, Gemini AI insights, and offline coffee logs.
 
+## Downloads (Android `.apk` & iPhone `.ipa`)
+
+Download the latest compiled app files from **[GitHub Releases](https://github.com/Chaitanyasarkate/cafe-finder-app/releases/latest)**:
+
+- **Android (`.apk`)**: [Download CafeFinder-Android.apk](https://github.com/Chaitanyasarkate/cafe-finder-app/releases/latest/download/CafeFinder-Android.apk)
+- **iPhone iOS (`.ipa`)**: [Download CafeFinder-iOS-unsigned.ipa](https://github.com/Chaitanyasarkate/cafe-finder-app/releases/latest/download/CafeFinder-iOS-unsigned.ipa) *(unsigned build — install via AltStore / Sideloadly or re-sign in Xcode)*
+
+> **Note:** Both files are built and attached automatically to the `latest` GitHub Release by [`.github/workflows/ios-build.yml`](.github/workflows/ios-build.yml) on every push to `main`.
+
 ## Features
 
 - **Warm Coffee-Shop Theme**: Material 3 Light & Dark themes (espresso brown, warm cream, forest green accents) with matching styled Google Maps.
