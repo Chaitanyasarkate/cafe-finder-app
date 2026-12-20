@@ -1,0 +1,47 @@
+name: iOS Build (iPhone)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    name: Build iPhone (iOS)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dart dependencies
+        run: flutter pub get
+
+      - name: Analyze & Run Tests
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Build iOS (unsigned release for iPhone arm64)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/ios/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa
+          zip -r CafeFinder-iOS-unsigned.ipa Payload
+
+      - name: Upload iPhone IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CafeFinder-iOS-unsigned-ipa
+          path: build/ios/ipa/CafeFinder-iOS-unsigned.ipa
